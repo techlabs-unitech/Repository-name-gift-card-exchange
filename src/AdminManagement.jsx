@@ -8,7 +8,7 @@ import './AdminManagement.css'
 const configuration = {
   'gift-cards': { title: 'Gift Cards', eyebrow: 'Catalog management', searchable: ['brand', 'name', 'category', 'id'], editable: ['brand', 'name', 'category', 'value', 'discount'], statuses: ['Active', 'Inactive'] },
   categories: { title: 'Categories', eyebrow: 'Catalog structure', searchable: ['name'], editable: ['name', 'count'], statuses: ['Active', 'Inactive'] },
-  orders: { title: 'Orders', eyebrow: 'Prototype order records', searchable: ['id', 'status', 'date'], statuses: ['Processing', 'Delivered', 'Cancelled', 'Refunded'] },
+  orders: { title: 'Orders', eyebrow: 'Manual gift-card fulfilment', searchable: ['id', 'status', 'date', 'email', 'customer', 'paymentId'], statuses: ['Paid — awaiting code', 'Code sent', 'Processing', 'Delivered', 'Cancelled', 'Refunded'] },
   users: { title: 'Users', eyebrow: 'Known local account metadata', searchable: ['email', 'name', 'role', 'verificationStatus'] },
   exchanges: { title: 'Exchanges', eyebrow: 'Prototype exchange requests', searchable: ['id', 'brand', 'status'], statuses: ['Pending Review', 'Under Review', 'Paid', 'Rejected'] },
   offers: { title: 'Offers', eyebrow: 'Promotional catalog content', searchable: ['title', 'detail', 'code'], editable: ['title', 'detail', 'code', 'discount', 'validFrom', 'validUntil'], statuses: ['Active', 'Inactive'] },
@@ -65,7 +65,7 @@ export function AdminManagementPage({ section }) {
     try {
       const updated = saveAdminCollection(section, next, user)
       setRecords(updated)
-      setNotice('Prototype records updated in this browser.')
+      setNotice(section === 'orders' ? 'Order updated. Note: orders are stored in this browser (localStorage) until Supabase persistence is connected.' : 'Prototype records updated in this browser.')
       setError('')
     } catch (issue) { setError(issue.message || 'Could not save this change.') }
   }
@@ -81,19 +81,26 @@ export function AdminManagementPage({ section }) {
   }
   const toggleActive = (record) => save(records.map((item) => item.id === record.id ? { ...item, active: !isActive(item), status: ['orders', 'exchanges'].includes(section) ? item.status : undefined } : item))
   const changeStatus = (record, nextStatus) => save(records.map((item) => item.id === record.id ? { ...item, status: nextStatus, ...(section === 'gift-cards' || section === 'categories' || section === 'offers' ? { active: nextStatus === 'Active' } : {}) } : item))
+  const fulfilOrder = (record, codesText) => {
+    const giftCardCodes = codesText.split(/[\n,]+/).map((code) => code.trim()).filter(Boolean)
+    if (!giftCardCodes.length) { setError('Enter at least one gift-card code before marking the order fulfilled.'); return }
+    const updatedRecord = { ...record, giftCardCodes, status: 'Code sent', fulfilmentStatus: 'Code sent manually by admin', fulfilledAt: new Date().toISOString() }
+    save(records.map((item) => item.id === record.id ? updatedRecord : item))
+    setSelected(updatedRecord)
+  }
   const remove = (record) => {
     if (!window.confirm(`Delete ${record.name || record.title || record.brand || record.id} from prototype ${config.title.toLowerCase()}?`)) return
     save(records.filter((item) => item.id !== record.id))
   }
 
   return <main className="admin-page admin-management-page">
-    <header className="admin-heading"><div><p className="eyebrow">{config.eyebrow}</p><h1>{config.title}</h1><p className="admin-verification-intro">Local prototype records only. No production account or checkout system is connected.</p></div>{config.editable && <button className="button primary" onClick={() => setEditing({})}><Plus size={15} /> Add {section === 'gift-cards' ? 'gift card' : section === 'categories' ? 'category' : 'offer'}</button>}</header>
+    <header className="admin-heading"><div><p className="eyebrow">{config.eyebrow}</p><h1>{config.title}</h1>{section === 'orders' ? <p className="admin-verification-intro">Paid orders await manual fulfilment: open an order, paste the gift-card code(s), mark it code sent, and email the code to the customer. Orders are currently stored in this browser (localStorage) — Supabase persistence is still needed before relying on this across devices.</p> : <p className="admin-verification-intro">Local prototype records only. Wallet, escrow and KYC/verification remain simulated.</p>}</div>{config.editable && <button className="button primary" onClick={() => setEditing({})}><Plus size={15} /> Add {section === 'gift-cards' ? 'gift card' : section === 'categories' ? 'category' : 'offer'}</button>}</header>
     {error && <p className="admin-management-feedback error" role="alert">{error}</p>}{notice && <p className="admin-management-feedback" role="status">{notice}</p>}
     <div className="admin-management-toolbar"><label className="admin-management-search"><Search size={16} /><input value={query} onChange={(event) => setQuery(event.target.value)} placeholder={`Search ${config.title.toLowerCase()}`} aria-label={`Search ${config.title.toLowerCase()}`} /></label>{config.statuses && <label className="admin-management-filter">Status<select value={status} onChange={(event) => setStatus(event.target.value)}><option>All statuses</option>{config.statuses.map((item) => <option key={item}>{item}</option>)}</select></label>}</div>
     {filtered.length ? <div className="admin-management-table-wrap"><table className="admin-management-table"><thead><tr>{tableHeaders(section).map((header) => <th key={header}>{header}</th>)}<th>Actions</th></tr></thead><tbody>{filtered.map((record) => <tr key={record.id}>{rowCells(section, record).map((value, index) => <td key={`${record.id}-${index}`}>{value}</td>)}<td><div className="admin-management-actions"><button onClick={() => setSelected(record)} aria-label={`View ${record.name || record.title || record.brand || record.id}`}><Eye size={14} /> View</button>{config.editable && <button onClick={() => setEditing(record)} aria-label={`Edit ${record.name || record.title || record.brand || record.id}`}>Edit</button>}{config.statuses && ['gift-cards', 'categories', 'offers'].includes(section) && <button onClick={() => toggleActive(record)}>{isActive(record) ? <><Ban size={13} /> Deactivate</> : <><Check size={13} /> Activate</>}</button>}{['orders', 'exchanges'].includes(section) && <select aria-label={`Update status for ${record.id}`} value={record.status} onChange={(event) => changeStatus(record, event.target.value)}>{config.statuses.map((item) => <option key={item}>{item}</option>)}</select>}{config.editable && <button className="danger" onClick={() => remove(record)} aria-label={`Delete ${record.name || record.title || record.brand || record.id}`}><Trash2 size={13} /> Delete</button>}</div></td></tr>)}</tbody></table></div> : <div className="admin-management-empty"><span><Info size={20} /></span><b>{records.length ? 'No matching records' : `No ${config.title.toLowerCase()} found`}</b><small>{records.length ? 'Try another search or status.' : 'Available prototype records will appear here.'}</small></div>}
     <p className="admin-management-count">Showing {filtered.length} of {records.length} records</p>
     {editing && <RecordDialog section={section} config={config} record={editing} onClose={() => setEditing(null)} onSubmit={submitRecord} />}
-    {selected && <RecordDetails section={section} record={selected} onClose={() => setSelected(null)} />}
+    {selected && <RecordDetails section={section} record={selected} onClose={() => setSelected(null)} onFulfil={section === 'orders' ? fulfilOrder : undefined} />}
   </main>
 }
 
@@ -138,10 +145,12 @@ function RecordDialog({ section, config, record, onClose, onSubmit }) {
 
 function fieldLabel(field) { return field.replaceAll(/([A-Z])/g, ' $1').replace(/^./, (letter) => letter.toUpperCase()) }
 
-function RecordDetails({ section, record, onClose }) {
-  const rows = Object.entries(record).filter(([key, value]) => !['color', 'accent', 'logo', 'items'].includes(key) && (typeof value !== 'object' || value === null)).filter(([key]) => !/password|pin|cvv|cardNumber|document|selfie|bank/i.test(key))
-  if (section === 'orders' && Array.isArray(record.items)) rows.push(['items', record.items.map((item) => `${item.brand} × ${item.quantity || 1}`).join(', ') || 'No item details'])
-  return <div className="admin-management-backdrop" role="presentation" onMouseDown={(event) => event.target === event.currentTarget && onClose()}><section className="admin-management-dialog" role="dialog" aria-modal="true"><header><div><p className="eyebrow">{section.replaceAll('-', ' ')} · prototype detail</p><h2>Record details</h2></div><button type="button" onClick={onClose} aria-label="Close"><X size={17} /></button></header><dl className="admin-management-detail-list">{rows.map(([label, value]) => <div key={label}><dt>{fieldLabel(label)}</dt><dd>{String(value ?? '—')}</dd></div>)}</dl><footer><button type="button" className="button outline" onClick={onClose}>Close</button></footer></section></div>
+function RecordDetails({ section, record, onClose, onFulfil }) {
+  const [codes, setCodes] = useState((record.giftCardCodes || []).join('\n'))
+  const rows = Object.entries(record).filter(([key, value]) => !['color', 'accent', 'logo', 'items', 'giftCardCodes', 'shipping'].includes(key) && (typeof value !== 'object' || value === null)).filter(([key]) => !/password|pin|cvv|cardNumber|document|selfie|bank/i.test(key))
+  if (section === 'orders' && Array.isArray(record.items)) rows.push(['items', record.items.map((item) => `${item.brand} ${item.name || ''} × ${item.quantity || 1}`).join(', ') || 'No item details'])
+  if (section === 'orders') rows.push(['giftCardCodes', record.giftCardCodes?.length ? record.giftCardCodes.join(', ') : 'Not sent yet'])
+  return <div className="admin-management-backdrop" role="presentation" onMouseDown={(event) => event.target === event.currentTarget && onClose()}><section className="admin-management-dialog" role="dialog" aria-modal="true"><header><div><p className="eyebrow">{section.replaceAll('-', ' ')} detail</p><h2>{section === 'orders' ? `Order ${record.id}` : 'Record details'}</h2></div><button type="button" onClick={onClose} aria-label="Close"><X size={17} /></button></header><dl className="admin-management-detail-list">{rows.map(([label, value]) => <div key={label}><dt>{fieldLabel(label)}</dt><dd>{String(value ?? '—')}</dd></div>)}</dl>{section === 'orders' && onFulfil && <form onSubmit={(event) => { event.preventDefault(); onFulfil(record, codes) }}><label>Gift-card code(s) — one per line<textarea value={codes} onChange={(event) => setCodes(event.target.value)} rows="3" placeholder="Paste gift-card code(s) here" /></label><p className="admin-management-dialog-note"><Info size={14} /> Saving marks this order “Code sent”. Email the code manually to {record.email || 'the customer'} — no email is sent automatically yet. Stored in localStorage until Supabase persistence is connected.</p><footer><button type="button" className="button outline" onClick={onClose}>Close</button><button type="submit" className="button primary">Mark fulfilled / code sent</button></footer></form>}{section !== 'orders' && <footer><button type="button" className="button outline" onClick={onClose}>Close</button></footer>}</section></div>
 }
 
 function SettingsPage({ settings, setSettings, user, error, notice, setError, setNotice }) {

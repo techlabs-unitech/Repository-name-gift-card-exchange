@@ -22,7 +22,6 @@ import { NotificationsPage, AdminNotificationsPage } from './Notifications'
 import { OperationsPage } from './Operations'
 import { AdminFraudPage, AdminManagementPage } from './AdminManagement'
 import { LegalPage } from './LegalPages'
-import { SupportChatPage, SupportChatWidget } from './SupportChat'
 import { RegionCurrencyControls } from './GlobalPreferences'
 import { getUnreadCount, NOTIFICATION_CHANGE_EVENT } from './services/notificationService'
 import { getPublicCatalog } from './services/catalogService'
@@ -80,10 +79,9 @@ function StorefrontLayout() {
     </div></header>
     <Outlet />
     <footer className="footer">
-      <div className="footer-main"><div><Brand /><p className="footer-copy">Give More. Save More. Gift Smarter.<br />A gift-card exchange prototype.</p></div><div><b>Explore</b><Link to="/gift-cards">Gift cards</Link><Link to="/marketplace">Marketplace</Link><Link to="/auctions">Auctions</Link><Link to="/how-it-works">How it works</Link></div><div><b>Your account</b><Link to={user ? '/dashboard' : '/login'}>Dashboard</Link><Link to="/wallet">Wallet</Link><Link to="/verification">Verification</Link><Link to="/notifications">Notifications</Link><Link to="/support">Support</Link></div><div><b>Trust & information</b><Link to="/terms">Terms</Link><Link to="/privacy">Privacy</Link><Link to="/compliance">Compliance</Link><Link to="/security">Security</Link><p>Payments, verification, and transactions are simulated.</p></div></div>
-      <div className="footer-bottom"><span>© Giftly Exchange · Product prototype</span><span>Give More. Save More. Gift Smarter.</span></div>
+      <div className="footer-main"><div><Brand /><p className="footer-copy">Give More. Save More. Gift Smarter.<br />Giftly Exchange · Support: support@giftlyexchange.example</p></div><div><b>Explore</b><Link to="/gift-cards">Gift cards</Link><Link to="/marketplace">Marketplace</Link><Link to="/auctions">Auctions</Link><Link to="/how-it-works">How it works</Link></div><div><b>Your account</b><Link to={user ? '/dashboard' : '/login'}>Dashboard</Link><Link to="/wallet">Wallet</Link><Link to="/verification">Verification</Link><Link to="/notifications">Notifications</Link><Link to="/how-it-works">Help</Link></div><div><b>Trust & information</b><Link to="/terms">Terms</Link><Link to="/privacy">Privacy</Link><Link to="/compliance">Compliance</Link><Link to="/security">Security</Link><p>Payments by Razorpay. Gift-card codes are sent manually by admin after payment. Wallet, escrow and KYC/verification remain simulated.</p></div></div>
+      <div className="footer-bottom"><span>© Giftly Exchange</span><span>Give More. Save More. Gift Smarter.</span></div>
     </footer>
-    <SupportChatWidget />
   </>
 }
 
@@ -147,14 +145,14 @@ function StoreHome() {
       <div className="hero-art"><div className="sun" /><img className="restored-hero-image" src={heroImage} alt="Gift cards arranged for gifting" /><div className="hero-card card-one"><span>Giftly</span><b>For someone<br />wonderful.</b><small>GIVE MORE · GIFT SMARTER</small></div><div className="hero-card card-two"><span>Giftly Exchange</span><b>₹2,000</b><small>SHOPPING · DIGITAL GIFT CARD</small></div><div className="hero-art-note"><Globe2 size={15} /><span>Thoughtful picks<br /><b>across categories</b></span></div></div>
     </section>
       {catalogError && <p className="catalog-load-message" role="status">{catalogError}</p>}
-      <section className="trust-stats" aria-label="Giftly marketplace at a glance"><div><b>{giftCards.length}</b><span>gift cards</span></div><div><b>{categories.length}</b><span>categories to explore</span></div><div><b>{offers.length}</b><span>prototype offers</span></div><div><span className="trust-stat-label"><ShieldCheck size={16} /> Prototype marketplace</span><small>Transparent about what is simulated</small></div></section>
+      <section className="trust-stats" aria-label="Giftly marketplace at a glance"><div><b>{giftCards.length}</b><span>gift cards</span></div><div><b>{categories.length}</b><span>categories to explore</span></div><div><b>{offers.length}</b><span>offers</span></div><div><span className="trust-stat-label"><ShieldCheck size={16} /> Razorpay payments</span><small>Codes sent manually after payment</small></div></section>
     <section className="section category-section"><div className="section-heading"><div><p className="eyebrow">Find your kind of happy</p><h2>Browse by category</h2></div><Link className="text-link" to="/gift-cards">All gift cards <ArrowRight size={15} /></Link></div><div className="category-grid">{categories.slice(0, 6).map((category) => <Link className="category-card" to={`/categories/${encodeURIComponent(category.name)}`} key={category.name} style={{ '--category-bg': category.color, '--category-accent': category.accent }}><span className="category-icon"><Gift size={19} /></span><span><b>{category.name}</b><small>{category.count} gift ideas</small></span><ChevronRight size={15} /></Link>)}</div></section>
     <section className="section tinted popular-section"><div className="section-heading"><div><p className="eyebrow">Popular gift cards</p><h2>Good picks, ready to explore</h2></div><Link className="text-link" to="/gift-cards">Browse the catalog <ArrowRight size={15} /></Link></div><ProductGrid cards={giftCards.slice(0, 4)} /></section>
     <section className="section offers-section"><div className="section-heading"><div><p className="eyebrow">Today's offers</p><h2>A little extra joy</h2></div><Link className="text-link" to="/offers">See all offers <ArrowRight size={15} /></Link></div><div className="offer-grid">{offers.map((offer) => <article className={`offer-card ${offer.color}`} key={offer.id}><span><Sparkles size={19} /></span><p className="eyebrow">Giftly offer</p><h3>{offer.title}</h3><p>{offer.detail}</p><b>{offer.code}</b></article>)}</div><p className="section-caption">Offers are sample product content and are not redeemable in checkout.</p></section>
-    <section className="section how-section" id="how-it-works"><div className="section-heading"><div><p className="eyebrow">A simple place to start</p><h2>How Giftly works</h2></div><p>Explore the product flows. Purchases and fulfilment are not connected in this prototype.</p></div><div className="how-steps"><article><span>01</span><div className="how-step-icon"><Search size={20} /></div><h3>Find a card</h3><p>Browse the sample catalog or explore peer-to-peer marketplace listings.</p></article><article><span>02</span><div className="how-step-icon"><Heart size={20} /></div><h3>Choose what fits</h3><p>Compare face value, sample pricing, and listing details before deciding.</p></article><article><span>03</span><div className="how-step-icon"><ShieldCheck size={20} /></div><h3>Explore with clarity</h3><p>Use the local prototype workflows with clear labels about what is simulated.</p></article></div></section>
+    <section className="section how-section" id="how-it-works"><div className="section-heading"><div><p className="eyebrow">A simple place to start</p><h2>How Giftly works</h2></div><p>Pay securely with Razorpay. Our admin then manually sends your gift-card code to your email.</p></div><div className="how-steps"><article><span>01</span><div className="how-step-icon"><Search size={20} /></div><h3>Find a card</h3><p>Browse the sample catalog or explore peer-to-peer marketplace listings.</p></article><article><span>02</span><div className="how-step-icon"><Heart size={20} /></div><h3>Choose what fits</h3><p>Compare face value, sample pricing, and listing details before deciding.</p></article><article><span>03</span><div className="how-step-icon"><ShieldCheck size={20} /></div><h3>Pay & receive your code</h3><p>Complete Razorpay checkout; admin manually emails your gift-card code after payment.</p></article></div></section>
     <section className="section exchange-section"><div className="section-heading"><div><p className="eyebrow">One marketplace, more possibilities</p><h2>Buy, sell, or exchange</h2></div></div><div className="exchange-paths"><Link to="/gift-cards"><span><ShoppingBag size={20} /></span><b>Buy a gift card</b><small>Browse sample cards by brand and category.</small><span className="path-link">Explore catalog <ArrowRight size={14} /></span></Link><Link to="/sell-method"><span><ArrowUpRight size={20} /></span><b>Sell a gift card</b><small>Try the gift-card verification and selling prototype.</small><span className="path-link">See selling options <ArrowRight size={14} /></span></Link><Link to="/marketplace"><span><Globe2 size={20} /></span><b>Explore exchange listings</b><small>View peer-to-peer cards and auctions from the local demo.</small><span className="path-link">Visit marketplace <ArrowRight size={14} /></span></Link></div></section>
-    <section className="section why-section"><div className="why-copy"><p className="eyebrow">Designed for thoughtful choices</p><h2>Clarity comes first.</h2><p>Giftly brings gift-card discovery and exchange tools into one considered experience, with prototype limits stated plainly.</p><Link className="text-link" to="/marketplace">Explore the marketplace <ArrowRight size={15} /></Link></div><div className="why-list"><article><span><BadgeCheck size={18} /></span><div><b>Clear prices</b><p>See face value and sample discount together.</p></div></article><article><span><LockKeyhole size={18} /></span><div><b>Privacy-aware prototype</b><p>Never enter payment details or real gift-card credentials in the storefront.</p></div></article><article><span><CircleCheck size={18} /></span><div><b>Honest about simulation</b><p>Wallet, verification, delivery, and escrow flows are not real services.</p></div></article></div></section>
-    <section className="trust-panel"><div className="trust-panel-icon"><ShieldCheck size={22} /></div><div><p className="eyebrow">Trust & safety</p><h2>A prototype, with the limits in view.</h2><p>Giftly does not process real payments or provide real KYC, retailer verification, fraud detection, delivery, or escrow custody. Production use would need secure backend systems, verified providers, and legal review.</p></div><Link className="button outline" to="/verification">Explore verification <ArrowRight size={15} /></Link></section>
+    <section className="section why-section"><div className="why-copy"><p className="eyebrow">Designed for thoughtful choices</p><h2>Clarity comes first.</h2><p>Giftly brings gift-card discovery and exchange tools into one considered experience, with clear prices and manual code delivery after payment.</p><Link className="text-link" to="/marketplace">Explore the marketplace <ArrowRight size={15} /></Link></div><div className="why-list"><article><span><BadgeCheck size={18} /></span><div><b>Clear prices</b><p>See face value and sample discount together.</p></div></article><article><span><LockKeyhole size={18} /></span><div><b>Secure Razorpay payment</b><p>Card, UPI and bank details are entered only in Razorpay Checkout, never stored by Giftly.</p></div></article><article><span><CircleCheck size={18} /></span><div><b>Manual code delivery</b><p>Admin manually sends codes by email. Wallet, escrow and KYC/verification are still simulated.</p></div></article></div></section>
+    <section className="trust-panel"><div className="trust-panel-icon"><ShieldCheck size={22} /></div><div><p className="eyebrow">Trust & safety</p><h2>Secure payment, manual fulfilment.</h2><p>Checkout payments are processed by Razorpay and verified server-side. Gift-card codes are then manually sent by our admin to your email. Wallet, escrow, KYC and retailer verification remain simulated for now.</p></div><Link className="button outline" to="/verification">Explore verification <ArrowRight size={15} /></Link></section>
     <section className="final-cta"><div><p className="eyebrow">Find a gift with a little more meaning</p><h2>Give More. Save More.<br /><em>Gift Smarter.</em></h2><p>Start exploring Giftly's sample gift-card catalog.</p></div><Link className="button primary" to="/gift-cards">Explore Gift Cards <ArrowRight size={16} /></Link></section>
   </main>
 }
@@ -215,39 +213,59 @@ function getSavedOrders() {
   }
 }
 
-function buildDemoOrder({ cart, subtotal, fees, total, user, form }) {
+function buildPaidOrder({ cart, subtotal, fees, total, user, form, paymentId, razorpayOrderId }) {
   const createdAt = new Date()
   const stamp = Date.now()
   return {
     id: `GEX-${String(stamp).slice(-6)}`,
     date: createdAt.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' }),
-    status: 'Processing',
+    status: 'Paid — awaiting code',
+    fulfilmentStatus: 'Awaiting manual code delivery',
+    giftCardCodes: [],
     total,
     subtotal,
     fees,
     items: cart.map((item) => ({ ...item, price: item.price, quantity: item.quantity })),
     customer: user?.name || form.name || 'Giftly member',
     email: user?.email || form.email,
-    shipping: { address: form.address || 'Demo address', city: form.city || 'Bengaluru', state: form.state || 'Karnataka' },
-    paymentMethod: form.paymentMethod,
+    shipping: { address: form.address || '', city: form.city || '', state: form.state || '' },
+    paymentMethod: 'Razorpay',
+    paymentId,
+    razorpayOrderId,
     createdAt: createdAt.toISOString(),
     href: '/orders',
   }
+}
+
+let razorpayScriptPromise = null
+function loadRazorpayCheckout() {
+  if (window.Razorpay) return Promise.resolve(true)
+  if (!razorpayScriptPromise) {
+    razorpayScriptPromise = new Promise((resolve) => {
+      const script = document.createElement('script')
+      script.src = 'https://checkout.razorpay.com/v1/checkout.js'
+      script.onload = () => resolve(true)
+      script.onerror = () => { razorpayScriptPromise = null; resolve(false) }
+      document.body.appendChild(script)
+    })
+  }
+  return razorpayScriptPromise
 }
 
 function CartPage() {
   const { user } = useAuth()
   const { cart, updateQuantity, removeFromCart } = useCart()
   const subtotal = cart.reduce((total, item) => total + item.price * item.quantity, 0)
-  return <main className="page"><header className="page-header"><p className="eyebrow">Your selections</p><h1>Shopping bag</h1><p>Sample catalog items stay in this browser for the prototype.</p></header>{cart.length ? <div className="checkout-layout"><section className="cart-list">{cart.map((item) => <article className="cart-item" key={item.id}><div className="mini-visual" style={{ background: item.accent }}>{item.logo}</div><div className="cart-item-copy"><b>{item.name}</b><span>{item.brand}</span><strong>{formatINR(item.price)}</strong></div><label>Quantity <select value={item.quantity} onChange={(event) => updateQuantity(item.id, Number(event.target.value))}>{[1, 2, 3, 4, 5].map((count) => <option key={count}>{count}</option>)}</select></label><button className="icon-button" onClick={() => removeFromCart(item.id)} aria-label={`Remove ${item.name}`}>Remove</button></article>)}</section><aside className="summary"><h3>Order summary</h3><div><span>Subtotal</span><b>{formatINR(subtotal)}</b></div><p className="mock-note"><ShieldCheck size={15} /> Checkout and payment are not connected in this prototype.</p><Link className="button primary full" to={user ? '/checkout' : '/login'} state={user ? undefined : { from: { pathname: '/checkout' } }}>Proceed to checkout</Link><Link className="button outline full" to="/marketplace" style={{ marginTop: '10px' }}>Continue exploring</Link></aside></div> : <div className="empty-state"><ShoppingBag size={25} /><h2>Your bag is empty</h2><p>Find something thoughtful in the gift card catalog.</p><Link className="button primary" to="/gift-cards">Browse gift cards</Link></div>}</main>
+  return <main className="page"><header className="page-header"><p className="eyebrow">Your selections</p><h1>Shopping bag</h1><p>Sample catalog items stay in this browser for the prototype.</p></header>{cart.length ? <div className="checkout-layout"><section className="cart-list">{cart.map((item) => <article className="cart-item" key={item.id}><div className="mini-visual" style={{ background: item.accent }}>{item.logo}</div><div className="cart-item-copy"><b>{item.name}</b><span>{item.brand}</span><strong>{formatINR(item.price)}</strong></div><label>Quantity <select value={item.quantity} onChange={(event) => updateQuantity(item.id, Number(event.target.value))}>{[1, 2, 3, 4, 5].map((count) => <option key={count}>{count}</option>)}</select></label><button className="icon-button" onClick={() => removeFromCart(item.id)} aria-label={`Remove ${item.name}`}>Remove</button></article>)}</section><aside className="summary"><h3>Order summary</h3><div><span>Subtotal</span><b>{formatINR(subtotal)}</b></div><p className="mock-note"><ShieldCheck size={15} /> Secure payment by Razorpay — UPI, cards, netbanking and wallets.</p><Link className="button primary full" to={user ? '/checkout' : '/login'} state={user ? undefined : { from: { pathname: '/checkout' } }}>Proceed to checkout</Link><Link className="button outline full" to="/marketplace" style={{ marginTop: '10px' }}>Continue exploring</Link></aside></div> : <div className="empty-state"><ShoppingBag size={25} /><h2>Your bag is empty</h2><p>Find something thoughtful in the gift card catalog.</p><Link className="button primary" to="/gift-cards">Browse gift cards</Link></div>}</main>
 }
 
 function CheckoutPage() {
   const { user } = useAuth()
   const { cart, clearCart } = useCart()
   const navigate = useNavigate()
-  const [form, setForm] = useState({ email: user?.email || '', name: user?.name || '', address: '', city: '', state: '', paymentMethod: 'demo-wallet' })
+  const [form, setForm] = useState({ email: user?.email || '', name: user?.name || '', phone: '', address: '', city: '', state: '' })
   const [submitting, setSubmitting] = useState(false)
+  const [error, setError] = useState('')
   const subtotal = cart.reduce((total, item) => total + item.price * item.quantity, 0)
   const fees = Math.round(subtotal * 0.02)
   const total = subtotal + fees
@@ -258,23 +276,90 @@ function CheckoutPage() {
 
   const handleChange = (field, value) => setForm((current) => ({ ...current, [field]: value }))
 
-  const handlePlaceOrder = (event) => {
+  const handlePlaceOrder = async (event) => {
     event.preventDefault()
+    setError('')
     setSubmitting(true)
-    const nextOrder = buildDemoOrder({ cart, subtotal, fees, total, user, form })
-    const currentOrders = getSavedOrders()
-    localStorage.setItem('giftly-orders', JSON.stringify([nextOrder, ...currentOrders]))
-    clearCart()
-    navigate(`/order-success?order=${encodeURIComponent(nextOrder.id)}`)
+    try {
+      const loaded = await loadRazorpayCheckout()
+      if (!loaded || !window.Razorpay) {
+        throw new Error('Razorpay Checkout could not load. Check your connection and try again.')
+      }
+
+      const orderResponse = await fetch('/api/create-order', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          amount: total,
+          items: cart.map((item) => ({ id: item.id, name: item.name, price: item.price, quantity: item.quantity })),
+          customer: { name: form.name, email: form.email, phone: form.phone },
+        }),
+      })
+      const orderData = await orderResponse.json().catch(() => ({}))
+      if (!orderResponse.ok || !orderData.orderId || !orderData.keyId) {
+        throw new Error(orderData.error || 'Could not start Razorpay payment. Please try again.')
+      }
+
+      const paymentResult = await new Promise((resolve, reject) => {
+        const checkout = new window.Razorpay({
+          key: orderData.keyId,
+          amount: orderData.amount,
+          currency: orderData.currency || 'INR',
+          order_id: orderData.orderId,
+          name: 'Giftly Exchange',
+          description: 'Gift card order',
+          prefill: { name: form.name, email: form.email, contact: form.phone || undefined },
+          notes: { customer_email: form.email },
+          theme: { color: '#0f766e' },
+          modal: {
+            ondismiss: () => reject(new Error('Payment was cancelled. Your bag is unchanged — you can try again when ready.')),
+          },
+          handler: (response) => resolve(response),
+        })
+        checkout.on('payment.failed', (response) => {
+          reject(new Error(response?.error?.description || 'Payment failed. Your bag is unchanged — please try again.'))
+        })
+        checkout.open()
+      })
+
+      const verifyResponse = await fetch('/api/verify-payment', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          razorpay_order_id: paymentResult.razorpay_order_id,
+          razorpay_payment_id: paymentResult.razorpay_payment_id,
+          razorpay_signature: paymentResult.razorpay_signature,
+        }),
+      })
+      const verifyData = await verifyResponse.json().catch(() => ({}))
+      if (!verifyResponse.ok || !verifyData.verified) {
+        throw new Error(verifyData.error || 'Payment verification failed. If money was debited, contact support with your payment ID.')
+      }
+
+      const nextOrder = buildPaidOrder({
+        cart, subtotal, fees, total, user, form,
+        paymentId: paymentResult.razorpay_payment_id,
+        razorpayOrderId: paymentResult.razorpay_order_id,
+      })
+      const currentOrders = getSavedOrders()
+      localStorage.setItem('giftly-orders', JSON.stringify([nextOrder, ...currentOrders]))
+      clearCart()
+      navigate(`/order-success?order=${encodeURIComponent(nextOrder.id)}`)
+    } catch (paymentError) {
+      setError(paymentError.message || 'Payment could not be completed. Your bag is unchanged.')
+    } finally {
+      setSubmitting(false)
+    }
   }
 
-  return <main className="page"><header className="page-header"><p className="eyebrow">Checkout</p><h1>Secure your order</h1><p>Prototype checkout only. No real payment or provider is connected.</p></header><form className="checkout-layout" onSubmit={handlePlaceOrder}><section className="panel form-panel"><h2>Delivery details</h2><label>Name<input required value={form.name} onChange={(event) => handleChange('name', event.target.value)} placeholder="Your full name" /></label><label>Email<input required type="email" value={form.email} onChange={(event) => handleChange('email', event.target.value)} placeholder="you@example.com" /></label><label>Address<input required value={form.address} onChange={(event) => handleChange('address', event.target.value)} placeholder="Street address" /></label><div className="form-grid"><label>City<input required value={form.city} onChange={(event) => handleChange('city', event.target.value)} placeholder="Bengaluru" /></label><label>State<input value={form.state} onChange={(event) => handleChange('state', event.target.value)} placeholder="Karnataka" /></label></div><h2>Payment</h2><div className="payment-options">{['demo-wallet', 'upi', 'card', 'bank'].map((method) => <button type="button" key={method} className={form.paymentMethod === method ? 'selected' : ''} onClick={() => handleChange('paymentMethod', method)}>{method === 'demo-wallet' ? 'Demo wallet' : method.toUpperCase()}</button>)}</div><p className="mock-note"><ShieldCheck size={15} /> Secure delivery, payment, and fulfilment remain prototype-only in this flow.</p></section><aside className="summary"><h3>Order summary</h3>{cart.map((item) => <div key={item.id}><span>{item.name}</span><b>{formatINR(item.price * item.quantity)}</b></div>)}<div><span>Subtotal</span><b>{formatINR(subtotal)}</b></div><div><span>Service fee</span><b>{formatINR(fees)}</b></div><hr /><div className="summary-total"><span>Total</span><b>{formatINR(total)}</b></div><button className="button primary full" type="submit" disabled={submitting}>{submitting ? 'Placing order...' : 'Place order'}</button><Link className="button outline full" to="/cart" style={{ marginTop: '10px' }}>Edit bag</Link></aside></form></main>
+  return <main className="page"><header className="page-header"><p className="eyebrow">Checkout</p><h1>Secure your order</h1><p>Pay securely with Razorpay — UPI, cards, netbanking and wallets.</p></header><form className="checkout-layout" onSubmit={handlePlaceOrder}><section className="panel form-panel"><h2>Delivery details</h2><label>Name<input required value={form.name} onChange={(event) => handleChange('name', event.target.value)} placeholder="Your full name" /></label><label>Email<input required type="email" value={form.email} onChange={(event) => handleChange('email', event.target.value)} placeholder="you@example.com" /></label><label>Phone<input type="tel" value={form.phone} onChange={(event) => handleChange('phone', event.target.value)} placeholder="9876543210" /></label><label>Address<input required value={form.address} onChange={(event) => handleChange('address', event.target.value)} placeholder="Street address" /></label><div className="form-grid"><label>City<input required value={form.city} onChange={(event) => handleChange('city', event.target.value)} placeholder="Bengaluru" /></label><label>State<input value={form.state} onChange={(event) => handleChange('state', event.target.value)} placeholder="Karnataka" /></label></div><h2>Payment</h2><div className="payment-options">{['UPI', 'Cards', 'Netbanking', 'Wallets'].map((method) => <button type="button" key={method} className="selected" aria-label={`Pay with ${method} via Razorpay`}>{method}</button>)}</div><p className="mock-note"><ShieldCheck size={15} /> Payments are processed securely by Razorpay. Giftly never sees or stores your card, UPI or bank details. After payment, our admin will manually send your gift-card code to your email.</p>{error && <p className="mock-note" role="alert"><ShieldAlert size={15} /> {error}</p>}</section><aside className="summary"><h3>Order summary</h3>{cart.map((item) => <div key={item.id}><span>{item.name}</span><b>{formatINR(item.price * item.quantity)}</b></div>)}<div><span>Subtotal</span><b>{formatINR(subtotal)}</b></div><div><span>Service fee (2%)</span><b>{formatINR(fees)}</b></div><hr /><div className="summary-total"><span>Total</span><b>{formatINR(total)}</b></div><button className="button primary full" type="submit" disabled={submitting}>{submitting ? 'Opening Razorpay...' : `Pay ${formatINR(total)} with Razorpay`}</button><Link className="button outline full" to="/cart" style={{ marginTop: '10px' }}>Edit bag</Link></aside></form></main>
 }
 
 function OrderSuccessPage() {
   const [searchParams] = useSearchParams()
   const orderId = searchParams.get('order')
-  return <main className="page"><section className="success-page"><p className="eyebrow">Order confirmed</p><h1>Thank you for shopping with Giftly.</h1><p>Your prototype order {orderId ? `#${orderId}` : 'has been received'} is being prepared.</p><div className="button-row"><Link className="button primary" to="/orders">View orders</Link><Link className="button outline" to="/gift-cards">Keep shopping</Link></div></section></main>
+  const order = getSavedOrders().find((item) => item.id === orderId)
+  return <main className="page"><section className="success-page"><p className="eyebrow">Payment successful</p><h1>Thank you for shopping with Giftly.</h1><p>Your order {orderId ? `#${orderId}` : 'has been received'} is <b>{order?.status || 'Paid — awaiting code'}</b>. Our admin will manually send your gift-card code to {order?.email ? <b>{order.email}</b> : 'your email'}.</p><p className="mock-note"><ShieldCheck size={15} /> Please check your inbox (and spam folder). For help, contact support@giftlyexchange.example.</p><div className="button-row"><Link className="button primary" to="/orders">View orders</Link><Link className="button outline" to="/gift-cards">Keep shopping</Link></div></section></main>
 }
 
 function OrdersPage() {
@@ -286,14 +371,14 @@ function OrdersPage() {
     return () => window.removeEventListener('storage', refresh)
   }, [])
   const latestId = searchParams.get('order')
-  return <main className="page"><header className="page-header"><p className="eyebrow">Your orders</p><h1>Order history</h1><p>Prototype order records stay in local storage for this demo.</p></header>{orders.length ? <div className="orders-panel">{orders.map((order) => <div className="order-row" key={order.id}><span className="order-thumb" style={{ background: order.status === 'Processing' ? '#5d45d6' : '#3d9565' }}>{order.id.slice(-2)}</span><div className="order-copy"><b>{order.id}</b><small>{order.date} · {order.status}</small></div><div className="order-meta"><strong>{formatINR(order.total)}</strong><Link className="button tiny" to={`/orders/${order.id}`}>View order</Link></div></div>)}{latestId && <p className="mock-note"><ShieldCheck size={15} /> Your latest order {latestId} is now in the prototype order history.</p>}</div> : <div className="empty-state"><ShoppingBag size={25} /><h2>No orders yet</h2><p>Your completed gifts will show up here.</p><Link className="button primary" to="/gift-cards">Browse gifts</Link></div>}</main>
+  return <main className="page"><header className="page-header"><p className="eyebrow">Your orders</p><h1>Order history</h1><p>Your Giftly order history.</p></header>{orders.length ? <div className="orders-panel">{orders.map((order) => <div className="order-row" key={order.id}><span className="order-thumb" style={{ background: order.status === 'Processing' ? '#5d45d6' : '#3d9565' }}>{order.id.slice(-2)}</span><div className="order-copy"><b>{order.id}</b><small>{order.date} · {order.status}</small></div><div className="order-meta"><strong>{formatINR(order.total)}</strong><Link className="button tiny" to={`/orders/${order.id}`}>View order</Link></div></div>)}{latestId && <p className="mock-note"><ShieldCheck size={15} /> Your latest order {latestId} is now in your order history.</p>}</div> : <div className="empty-state"><ShoppingBag size={25} /><h2>No orders yet</h2><p>Your completed gifts will show up here.</p><Link className="button primary" to="/gift-cards">Browse gifts</Link></div>}</main>
 }
 
 function OrderDetailPage() {
   const { orderId } = useParams()
   const order = getSavedOrders().find((item) => item.id === orderId)
   if (!order) return <main className="page"><header className="page-header"><p className="eyebrow">Order not found</p><h1>We could not find that order.</h1><Link className="button primary" to="/orders">Back to orders</Link></header></main>
-  return <main className="page"><header className="page-header"><p className="eyebrow">Order detail</p><h1>{order.id}</h1><p>Status: {order.status}</p></header><section className="panel"><div className="summary" style={{ position: 'static' }}><div><span>Placed</span><b>{order.date}</b></div><div><span>Delivery</span><b>{order.shipping?.city || 'Demo city'}</b></div><div><span>Payment</span><b>{order.paymentMethod || 'Demo wallet'}</b></div><hr /><div className="summary-total"><span>Grand total</span><b>{formatINR(order.total)}</b></div></div></section><section className="cart-list" style={{ marginTop: '20px' }}>{order.items.map((item) => <article className="cart-item" key={`${order.id}-${item.id}`}><div className="mini-visual" style={{ background: item.accent }}>{item.logo}</div><div className="cart-item-copy"><b>{item.name}</b><span>{item.brand} × {item.quantity}</span><strong>{formatINR(item.price * item.quantity)}</strong></div></article>)}</section><Link className="button outline" to="/orders" style={{ marginTop: '20px' }}>Back to all orders</Link></main>
+  return <main className="page"><header className="page-header"><p className="eyebrow">Order detail</p><h1>{order.id}</h1><p>Status: {order.status}{order.status?.includes('awaiting code') ? ' — admin will manually send your code to your email.' : ''}</p></header><section className="panel"><div className="summary" style={{ position: 'static' }}><div><span>Placed</span><b>{order.date}</b></div><div><span>Delivery</span><b>{order.shipping?.city || 'Demo city'}</b></div><div><span>Payment</span><b>{order.paymentMethod || 'Razorpay'}</b></div>{order.paymentId && <div><span>Payment ID</span><b>{order.paymentId}</b></div>}<div><span>Code delivery</span><b>{order.fulfilmentStatus || (order.giftCardCodes?.length ? 'Code sent' : 'Awaiting manual code delivery')}</b></div><div><span>Delivery email</span><b>{order.email || '—'}</b></div>{order.giftCardCodes?.length > 0 && <div><span>Gift-card code(s)</span><b>{order.giftCardCodes.join(', ')}</b></div>}<hr /><div className="summary-total"><span>Grand total</span><b>{formatINR(order.total)}</b></div></div></section><section className="cart-list" style={{ marginTop: '20px' }}>{order.items.map((item) => <article className="cart-item" key={`${order.id}-${item.id}`}><div className="mini-visual" style={{ background: item.accent }}>{item.logo}</div><div className="cart-item-copy"><b>{item.name}</b><span>{item.brand} × {item.quantity}</span><strong>{formatINR(item.price * item.quantity)}</strong></div></article>)}</section><Link className="button outline" to="/orders" style={{ marginTop: '20px' }}>Back to all orders</Link></main>
 }
 
 function WishlistPage() {
@@ -365,7 +450,7 @@ function DashboardPage() {
   }
   return <main className="page dashboard-page">
     <header className="dashboard-welcome"><div><p className="eyebrow">Your Giftly account</p><h1>Welcome back, {user?.name || 'Giftly member'}</h1><p>Your overview of wallet and prototype exchange activity.</p></div><Link className="button primary" to="/marketplace">Explore marketplace <ArrowRight size={15} /></Link></header>
-    <div className="dashboard-metrics"><Link to="/wallet" className="dashboard-metric wallet-metric"><span className="dashboard-metric-icon"><WalletIcon size={18} /></span><small>Marketplace wallet · {selectedCurrency}</small><b>{marketplaceWalletLoading ? 'Loading…' : marketplaceWalletError ? 'Unavailable' : selectedMarketplaceWallet ? formatAmount(selectedCurrency, marketplaceBalances[selectedCurrency]) : 'No wallet'}</b><span className="dashboard-metric-foot">{marketplaceWalletError ? 'Unable to load marketplace balance' : selectedMarketplaceWallet ? 'Supabase · read-only balance' : marketplaceWalletLoading ? 'Loading Supabase balance' : `No ${selectedCurrency} wallet`} <ArrowRight size={14} /></span></Link><Link to="/verification" className="dashboard-metric"><span className="dashboard-metric-icon gold"><BadgeCheck size={18} /></span><small>Identity verification</small><b className="dashboard-status-text">{verificationStatus}</b><span className="dashboard-metric-foot">Prototype status <ArrowRight size={14} /></span></Link><Link to="/orders" className="dashboard-metric"><span className="dashboard-metric-icon pink"><ShoppingBag size={18} /></span><small>Orders</small><b className="dashboard-status-text">{getSavedOrders().length}</b><span className="dashboard-metric-foot">View your recent prototype orders <ArrowRight size={14} /></span></Link></div>
+    <div className="dashboard-metrics"><Link to="/wallet" className="dashboard-metric wallet-metric"><span className="dashboard-metric-icon"><WalletIcon size={18} /></span><small>Marketplace wallet · {selectedCurrency}</small><b>{marketplaceWalletLoading ? 'Loading…' : marketplaceWalletError ? 'Unavailable' : selectedMarketplaceWallet ? formatAmount(selectedCurrency, marketplaceBalances[selectedCurrency]) : 'No wallet'}</b><span className="dashboard-metric-foot">{marketplaceWalletError ? 'Unable to load marketplace balance' : selectedMarketplaceWallet ? 'Supabase · read-only balance' : marketplaceWalletLoading ? 'Loading Supabase balance' : `No ${selectedCurrency} wallet`} <ArrowRight size={14} /></span></Link><Link to="/verification" className="dashboard-metric"><span className="dashboard-metric-icon gold"><BadgeCheck size={18} /></span><small>Identity verification</small><b className="dashboard-status-text">{verificationStatus}</b><span className="dashboard-metric-foot">Prototype status <ArrowRight size={14} /></span></Link><Link to="/orders" className="dashboard-metric"><span className="dashboard-metric-icon pink"><ShoppingBag size={18} /></span><small>Orders</small><b className="dashboard-status-text">{getSavedOrders().length}</b><span className="dashboard-metric-foot">View orders and code-delivery status <ArrowRight size={14} /></span></Link></div>
     <section className="dashboard-quick-section"><div className="dashboard-section-heading"><div><p className="eyebrow">Shortcuts</p><h2>Quick actions</h2></div></div><div className="dashboard-grid"><Link className="dashboard-card" to="/gift-cards"><span className="dashboard-card-icon"><Gift size={18} /></span><b>Browse gift cards</b><span>Explore the sample catalog</span><ChevronRight size={16} /></Link><Link className="dashboard-card" to="/sell-method"><span className="dashboard-card-icon"><ArrowUpRight size={18} /></span><b>Sell a gift card</b><span>Start with card verification</span><ChevronRight size={16} /></Link><Link className="dashboard-card" to="/wallet/deposit"><span className="dashboard-card-icon"><WalletIcon size={18} /></span><b>Add demo funds</b><span>Simulated wallet activity</span><ChevronRight size={16} /></Link><Link className="dashboard-card" to="/gift-card-verification"><span className="dashboard-card-icon"><ShieldCheck size={18} /></span><b>Verify a gift card</b><span>Mock OCR and balance check</span><ChevronRight size={16} /></Link></div></section>
     <section className="dashboard-transactions"><div className="dashboard-section-heading"><div><p className="eyebrow">Demo Wallet · local history</p><h2>Demo transactions</h2></div><Link className="text-link" to="/wallet/transactions">View demo history <ArrowRight size={14} /></Link></div>{transactions.length ? <div className="dashboard-transaction-list">{transactions.slice(0, 4).map((item) => <Link to={`/wallet/transactions/${item.id}`} key={item.id}><span className="dashboard-transaction-icon"><WalletIcon size={16} /></span><span className="dashboard-transaction-copy"><b>{item.description || item.type.replaceAll('_', ' ')}</b><small>{new Date(item.createdAt).toLocaleDateString()} · {item.status}</small></span><strong>{formatAmount(item.currency, item.amount)}</strong><ChevronRight size={15} /></Link>)}</div> : <div className="dashboard-empty"><span>No demo wallet activity yet</span><Link to="/wallet">Open your Demo Wallet <ArrowRight size={14} /></Link></div>}</section>
     <TradingActivity />
@@ -375,7 +460,7 @@ function DashboardPage() {
 
 function ProfilePage() {
   const { user } = useAuth()
-  return <main className="page"><header className="page-header"><p className="eyebrow">Account settings</p><h1>Your profile</h1><p>Local prototype account details.</p></header><section className="panel profile-panel"><div><span>Name</span><b>{user?.name}</b></div><div><span>Email</span><b>{user?.email}</b></div><div><span>Role</span><b>{user?.role === 'admin' ? 'Admin demo' : 'Customer'}</b></div><p className="mock-note"><ShieldCheck size={15} /> Authentication and account data are stored locally for this prototype.</p><Link className="button outline" to="/verification">Manage verification</Link></section></main>
+  return <main className="page"><header className="page-header"><p className="eyebrow">Account settings</p><h1>Your profile</h1><p>Local prototype account details.</p></header><section className="panel profile-panel"><div><span>Name</span><b>{user?.name}</b></div><div><span>Email</span><b>{user?.email}</b></div><div><span>Role</span><b>{user?.role === 'admin' ? 'Admin' : 'Customer'}</b></div><p className="mock-note"><ShieldCheck size={15} /> Authentication and account data are stored locally for this prototype.</p><Link className="button outline" to="/verification">Manage verification</Link></section></main>
 }
 
 function LegacySellRoute() {
@@ -446,7 +531,6 @@ function ApplicationRoutes() {
       <Route path="cart" element={<CartPage />} />
       <Route path="sell-gift-card" element={<LegacySellRoute />} />
       <Route element={<RequireCustomer />}>
-        <Route path="support" element={<SupportChatPage />} />
         <Route path="checkout" element={<CheckoutPage />} />
         <Route path="orders" element={<OrdersPage />} />
         <Route path="orders/:orderId" element={<OrderDetailPage />} />

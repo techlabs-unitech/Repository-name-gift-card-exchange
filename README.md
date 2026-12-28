@@ -2,7 +2,7 @@
 
 Giftly Exchange is a React web prototype for browsing gift cards and exploring sample buy, sell, marketplace, auction, wallet, verification, escrow, and delivery workflows. It uses Vite for development and Supabase for selected account and catalog data.
 
-> **Prototype only:** Checkout, payments, wallet balances, payouts, gift-card checks, identity and phone verification, risk indicators, escrow, email/SMS, and delivery are simulated. Do not enter real payment credentials, gift-card numbers or PINs, identity documents, or other sensitive information. The app is not a production financial or verification service.
+> **Prototype warning:** Razorpay checkout is integrated (see below), but wallet balances, payouts, gift-card checks, identity and phone verification, risk indicators, escrow, email/SMS, gift-card codes are fulfilled manually by admin after payment, wallet/escrow/KYC remain simulated, and orders are not yet persisted server-side. Do not use live Razorpay keys or take real money until the go-live checklist below is complete.
 
 ## Run locally
 
@@ -150,3 +150,54 @@ Service modules keep data access and prototype business rules out of most page c
 ## Dependencies
 
 The app uses React 19, React DOM, React Router, Supabase JS, and Lucide React icons. Vite and ESLint are the development/build tools. See `package.json` for the exact dependency versions/ranges.
+
+## Razorpay payments (Vercel)
+
+Checkout uses Razorpay. The browser never sees the key secret:
+
+- `POST /api/create-order` validates the amount, items and customer, then creates a Razorpay order (INR, amount in paise) with `RAZORPAY_KEY_ID` / `RAZORPAY_KEY_SECRET`.
+- The storefront loads Razorpay Checkout.js, opens it with the order id, and supports UPI, cards, netbanking and wallets.
+- `POST /api/verify-payment` verifies `razorpay_signature` (HMAC SHA256 of `razorpay_order_id|razorpay_payment_id`) server-side before the order is saved as Paid. Cancelled or failed payments do not clear the bag or create an order.
+- `POST /api/razorpay-webhook` verifies the `x-razorpay-signature` header against the raw request body using `RAZORPAY_WEBHOOK_SECRET`.
+
+### Vercel environment variables
+
+In Vercel: **Project Settings -> Environment Variables**, set for Production (and Preview if testing there):
+
+```dotenv
+VITE_SUPABASE_URL=https://YOUR_PROJECT_REF.supabase.co
+VITE_SUPABASE_PUBLISHABLE_KEY=YOUR_SUPABASE_PUBLISHABLE_OR_ANON_KEY
+RAZORPAY_KEY_ID=rzp_test_XXXXXXXXXXXXXX
+RAZORPAY_KEY_SECRET=YOUR_RAZORPAY_KEY_SECRET
+RAZORPAY_WEBHOOK_SECRET=YOUR_RAZORPAY_WEBHOOK_SECRET
+```
+
+The `RAZORPAY_*` variables are server-only: never prefix them with `VITE_`, never commit real values, and redeploy after changing them.
+
+### Razorpay dashboard setup
+
+1. Start with **test mode** keys (`rzp_test_...`) and Razorpay test payment methods. Switch to **live keys** (`rzp_live_...`) only after end-to-end testing, KYC/activation and manager approval.
+2. Add a webhook in the Razorpay Dashboard pointing to `https://YOUR_DOMAIN/api/razorpay-webhook`, subscribe to payment/order events you need (for example `payment.captured`, `payment.failed`, `order.paid`), and copy its secret into `RAZORPAY_WEBHOOK_SECRET`.
+3. Test a successful payment, a cancelled checkout, a failed payment and a webhook delivery before going live.
+
+> **Before taking real money:** orders are still saved in browser `localStorage` after signature verification, item prices still come from the browser catalog, and fulfilment is not automated. Persist orders/payments in Supabase (created server-side before checkout, updated by the webhook), re-price items from Supabase inventory in `/api/create-order`, and connect real gift-card fulfilment, refunds, receipts and support processes first.
+
+## Go-live checklist
+
+The Ollama/AI support chat has been removed from the application.
+
+Before accepting real users or real money, complete these production steps:
+
+1. Configure the production Supabase project, apply the migrations in `supabase/migrations/`, and set the Supabase and Razorpay environment variables above in Vercel.
+2. Persist orders and payments in Supabase with server-side APIs, and replace simulated wallet, payouts, escrow, verification and delivery flows with licensed providers. Never trust browser `localStorage` for money or ownership.
+3. Add server-side authorisation for every customer/admin action and review Supabase row-level security policies.
+4. Add production error monitoring, backups, rate limiting, fraud checks, audit logs and a support contact process.
+5. Deploy to Vercel (`npm run build`, output `dist/`). SPA fallback that excludes `/api/` is included through `vercel.json`; `public/_redirects` covers Netlify-style hosts.
+6. Connect the custom domain and HTTPS, configure the Razorpay webhook for that domain, then test sign-in, catalog, cart, Razorpay checkout (test mode first) and admin flows on the live URL.
+
+
+## Manual fulfilment, placeholder business details and admin access
+
+- **Manual fulfilment:** after verified Razorpay payment an order is saved as `Paid — awaiting code`. In **Admin → Orders**, open the order, paste the gift-card code(s) (one per line), and click **Mark fulfilled / code sent**; the order becomes `Code sent` with the codes and `fulfilledAt` stored on it. The admin must still email the code to the customer manually — no email is sent automatically yet. Orders/codes are currently stored in browser `localStorage`, so **Supabase order persistence is still required** before relying on this across devices or for real-money operations.
+- **Placeholder business details (replace before live launch):** company name `Giftly Exchange`, support email `support@giftlyexchange.example` (placeholder, not a real mailbox), service fee **2%** at checkout. Refund policy shown in Terms: replacement/refund if a code is invalid or not delivered; no refund after successful delivery/redemption.
+- **Placeholder admin:** there is no hardcoded admin login or password. Admin access comes from the signed-in user's Supabase profile role. To make the manager an admin later, set that user's row in Supabase `profiles` to `role = 'admin'` (for the manager's email) after they sign in once, then have them sign in again. Change/revoke by updating the same role value.
